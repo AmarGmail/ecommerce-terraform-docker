@@ -1,5 +1,6 @@
 # E-Commerce Microservices Application Deployment using Docker and Terraform in AWS
 The project demonstrate 
+
     - multi-service application containerization, 
     - communication between microservices using docker networking,
     - infrastructure provisioning using Terraform in AWS,
@@ -52,6 +53,22 @@ flowchart
 ```
 Terraform provisions the VPC, public subnet, Internet Gateway, public route table, security group, and EC2 instance.
 
+Where as EC2 [user-data.sh](terraform/user-data.sh) script is used to -
+```
+ # 1. Install docker
+ # 2. Create docker network
+ # 3. Pull mongodb and application images from Docker-Hub
+ # 4. Run mongodb container
+ # 5. Wait for mongodb to be ready
+ # 6. Start User Service
+ # 7. Start Product Service
+ # 8. Start Cart Service
+ # 9. Start Order Service
+ # 10. Start React frontend with Nginx
+```
+
+Note:
+Only the frontend Nginx container publishes a port on the EC2 host (port 80). The four backend service containers and MongoDB do not publish any host ports; they communicate internally over the shared Docker network, ecommerce-network.
 
 ## 3. Technology Stack
 
@@ -84,14 +101,13 @@ Terraform provisions the VPC, public subnet, Internet Gateway, public route tabl
 ## Service communication
 
 The services communicate using Docker container DNS names on the shared Docker network.
-+ Cart Service communicates with Product Service using http://product-service:3002.
-+ Order Service communicates with Cart Service using http://cart-service:3003.
-+ Order Service communicates with Product Service using http://product-service:3002.
-+ Order Service communicates with User Service using http://user-service:3001.
++ Cart Service communicates with Product Service using http endpount: - product-service:3002.
++ Order Service communicates with Cart Service using http endpoint:- cart-service:3003.
++ Order Service communicates with Product Service using http endpoint: - product-service:3002.
++ Order Service communicates with User Service using http endpoint: - user-service:3001.
 
 The frontend uses Nginx to reverse-proxy API requests to the corresponding backend services.
 
-The MongoDB container is not exposed through a public host port.
 
 ## 5. Docker images
 
@@ -110,6 +126,15 @@ The MongoDB container is not exposed through a public host port.
 
 
 ## 7. AWS infrastructure provisioning using terraform
+
+Terraform configuration files - 
+**[variables.tf](terraform/variables.tf)** - aws_region, aws_region, key_pair_name, instance_type, ssh_ingress_cidr, docker_image_repository
+**[providers.tf](terraform/providers.tf)** - AWS provider only
+**[main.tf](terraform/main.tf)** - Define VPC, Subnet, Internet Gateway, Route Table, Security Group, EC2 instance
+**[security-groups.tf](terraform/security-groups.tf)** - Security group for ecommerce application, SSH from administrator IP only, HTTP frontend access from anywhere, Internal application traffic(3001-3004), Internal MongoDB traffic(27017), Allow outbound traffic(allowed to pull application images from dockerhub, mongodb, docker installation, ubuntu updates etc)
+
+**terraform.tfstate - NOT pushed to github
+ecommerce.tfplan - The saved execution plan file NOT pushed to github**
 
 
 [Initilize terraform](screenshots/Terraform-initilize.png)
