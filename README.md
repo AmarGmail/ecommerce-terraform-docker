@@ -186,4 +186,6 @@ The docker build for frontend container failed on first attempt due to version c
 This being rectified by installing npm locally from [frontend directory](application/frontend/package-lock.json) thereby generating the package-lock.json file to be used during docker build step for frontend.
 With a committed lockfile we have a better reproducible dependencey process.
 
+## 10. The final step of this exercise is to wipeout the infrastructure
 
+[Terraform destroy](screenshots/Terraform-destroy.png)
