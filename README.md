@@ -128,9 +128,13 @@ The frontend uses Nginx to reverse-proxy API requests to the corresponding backe
 ## 7. AWS infrastructure provisioning using terraform
 
 Terraform configuration files - 
+
 **[variables.tf](terraform/variables.tf)** - aws_region, aws_region, key_pair_name, instance_type, ssh_ingress_cidr, docker_image_repository
+
 **[providers.tf](terraform/providers.tf)** - AWS provider only
+
 **[main.tf](terraform/main.tf)** - Define VPC, Subnet, Internet Gateway, Route Table, Security Group, EC2 instance
+
 **[security-groups.tf](terraform/security-groups.tf)** - Security group for ecommerce application, SSH from administrator IP only, HTTP frontend access from anywhere, Internal application traffic(3001-3004), Internal MongoDB traffic(27017), Allow outbound traffic(allowed to pull application images from dockerhub, mongodb, docker installation, ubuntu updates etc)
 
 **terraform.tfstate - NOT pushed to github
