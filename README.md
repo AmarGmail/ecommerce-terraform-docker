@@ -68,7 +68,7 @@ Where as EC2 [user-data.sh](terraform/user-data.sh) script is used to -
 ```
 
 Note:
-Only the frontend Nginx container publishes a port on the EC2 host (port 80). The four backend service containers and MongoDB do not publish any host ports; they communicate internally over the shared Docker network, ecommerce-network.
+Only the frontend Nginx container publishes a port on the EC2 host (port 80). The four backend service containers and MongoDB do NOT publish any host ports; they communicate internally over the shared Docker network, ecommerce-network.
 
 ## 3. Technology Stack
 
@@ -111,6 +111,15 @@ The frontend uses Nginx to reverse-proxy API requests to the corresponding backe
 
 ## 5. Docker images
 
+Create identical [Dockerfile](application/backend/user-service/Dockerfile) for each of the four backend application services.
+
+The Frontend [Dockerfile](application/frontend/Dockerfile) have two stages - 
+```
+# Stage 1: Build React application
+# Stage 2: Serve the services using nginx
+```
+
+
 [docker images](screenshots/DockerContainers-All-Services.png)
 
 [Docker backend container health check](screenshots/DockerContainer-HealthCheck-All.png)
@@ -129,7 +138,7 @@ The frontend uses Nginx to reverse-proxy API requests to the corresponding backe
 
 Terraform configuration files - 
 
-**[variables.tf](terraform/variables.tf)** - aws_region, aws_region, key_pair_name, instance_type, ssh_ingress_cidr, docker_image_repository
+**[variables.tf](terraform/variables.tf)** - aws_profile, aws_region, key_pair_name, instance_type, ssh_ingress_cidr, docker_image_repository
 
 **[providers.tf](terraform/providers.tf)** - AWS provider only
 
